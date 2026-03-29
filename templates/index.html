@@ -1,0 +1,874 @@
+<!-- templates/index.html - Frontend with Bootstrap -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EduEarn | Learn, Refer & Earn PHP</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #f0f9ff 0%, #e0eefc 100%); min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-brand i { color: #fbbf24; }
+        .card { border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; border: none; }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(0,0,0,0.12); }
+        .balance-amount { font-size: 2.5rem; font-weight: 800; color: #b45309; margin: 10px 0; }
+        .quiz-option { cursor: pointer; transition: all 0.3s; border: 2px solid #e5e7eb; }
+        .quiz-option:hover:not(.disabled) { background-color: #2563eb !important; color: white !important; border-color: #2563eb !important; transform: scale(1.05); }
+        .quiz-option.disabled { opacity: 0.5; cursor: not-allowed; }
+        .cooldown-timer { font-size: 0.9rem; background: linear-gradient(135deg, #eef2ff, #f3f4f6); padding: 10px 16px; border-radius: 50px; display: inline-block; font-weight: 600; }
+        .milestone-badge { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1e293b; padding: 6px 14px; border-radius: 50px; font-size: 0.75rem; font-weight: bold; margin: 6px; display: inline-block; box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3); transition: transform 0.2s; }
+        .milestone-badge:hover { transform: scale(1.05); }
+        .prize-card { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1e293b; border-radius: 20px; box-shadow: 0 8px 20px rgba(251, 191, 36, 0.2); }
+        .table-responsive { overflow-x: auto; }
+        .cursor-pointer { cursor: pointer; }
+        .sidebar-mobile { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: #0f172a; z-index: 1050; transition: left 0.3s; padding: 1.5rem; scrolly-behavior: smooth; }
+        .sidebar-mobile.open { left: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1040; display: none; }
+        .overlay.active { display: block; }
+        .btn { transition: all 0.3s; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .btn:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.15); transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .form-control, .form-select { border-radius: 50px; padding: 12px 20px; border: 2px solid #e5e7eb; transition: all 0.3s; font-size: 0.95rem; }
+        .form-control:focus, .form-select:focus { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+        .alert { border-radius: 15px; border: none; padding: 14px 20px; font-weight: 500; animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-link { font-weight: 600; transition: all 0.3s; padding: 10px 16px !important; }
+        .nav-link:hover { color: #fbbf24 !important; }
+        .stat-card { background: white; border-radius: 15px; padding: 20px; text-align: center; transition: all 0.3s; }
+        .stat-card:hover { box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+        .stat-value { font-size: 2rem; font-weight: bold; color: #2563eb; margin: 10px 0; }
+        .stat-label { color: #64748b; font-size: 0.9rem; font-weight: 500; }
+        .badge { padding: 8px 14px; font-weight: 600; border-radius: 50px; }
+        .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid #e5e7eb; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .help-text { font-size: 0.85rem; color: #64748b; margin-top: 6px; display: block; }
+        .success-checkmark { color: #10b981; margin-right: 8px; }
+        @media (min-width: 768px) { .mobile-menu-btn { display: none; } .sidebar-mobile { display: none; } }
+        @media (max-width: 767px) { .desktop-nav { display: none !important; } .stat-card { padding: 15px; } .stat-value { font-size: 1.5rem; } }
+    </style>
+</head>
+<body>
+
+<!-- Mobile Sidebar -->
+<div class="sidebar-mobile" id="mobileSidebar">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary">
+        <h4 class="text-white mb-0"><i class="fas fa-brain text-warning"></i> EduEarn</h4>
+        <button class="btn btn-link text-white" id="closeSidebarBtn"><i class="fas fa-times fa-lg"></i></button>
+    </div>
+    <div id="mobileNavLinks" class="d-flex flex-column gap-3"></div>
+</div>
+<div class="overlay" id="overlay"></div>
+
+<!-- Top Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3 px-md-4 sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold fs-4" href="#" id="navHomeDesktop">
+            <i class="fas fa-brain"></i> EduEarn
+        </a>
+        <!-- Admin menu - aligned right next to logo on desktop -->
+        <div class="desktop-nav d-none d-md-flex ms-auto gap-3" id="desktopNavLinks"></div>
+        <button class="btn btn-link text-white mobile-menu-btn ms-auto" id="mobileMenuBtn">
+            <i class="fas fa-bars fa-xl"></i>
+        </button>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="text-center py-5 d-none">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Loading...</p>
+    </div>
+
+    <!-- Landing Page (Login/Register) -->
+    <div id="landingPage">
+        <div class="text-center py-4">
+            <h1 class="display-4 fw-bold" style="background: linear-gradient(135deg, #1e293b, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent;">Earn PHP While Learning!</h1>
+            <p class="lead text-secondary">Answer trivia • Invite friends • Monthly contests • Win prizes!</p>
+        </div>
+        
+        <!-- Features Section -->
+        <div class="row g-3 mb-5" style="max-width: 900px; margin: 0 auto;">
+            <div class="col-md-4">
+                <div class="card p-4 text-center" style="border: 2px solid #e5e7eb;">
+                    <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                    <h5>Daily Quiz</h5>
+                    <p class="text-muted">Answer interesting trivia questions and earn ₱0.0001 - ₱0.001 per question</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 text-center" style="border: 2px solid #e5e7eb;">
+                    <i class="fas fa-users fa-3x text-success mb-3"></i>
+                    <h5>Referral Bonus</h5>
+                    <p class="text-muted">Invite friends and earn ₱50 for each approved referral + milestones</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 text-center" style="border: 2px solid #e5e7eb;">
+                    <i class="fas fa-trophy fa-3x text-danger mb-3"></i>
+                    <h5>Win Prizes</h5>
+                    <p class="text-muted">Compete in monthly contests to win from the prize pool</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Login Form -->
+        <div id="loginForm" class="card mx-auto" style="max-width: 450px;">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4"><i class="fas fa-sign-in-alt"></i> Login</h3>
+                <div id="loginAlert" class="alert alert-danger d-none"></div>
+                <div class="mb-3"><input type="text" id="loginUsername" class="form-control rounded-pill" placeholder="Username"></div>
+                <div class="mb-3"><input type="password" id="loginPassword" class="form-control rounded-pill" placeholder="Password"></div>
+                <button class="btn btn-primary w-100 rounded-pill py-2" id="loginBtn">Login</button>
+                <p class="text-center mt-3">New user? <a href="#" id="showRegisterLink">Create account</a></p>
+            </div>
+        </div>
+        
+        <!-- Register Form -->
+        <div id="registerForm" class="card mx-auto d-none" style="max-width: 450px;">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4"><i class="fas fa-user-plus"></i> Register</h3>
+                <div id="regAlert" class="alert alert-danger d-none"></div>
+                <div class="mb-2"><input type="text" id="regFullname" class="form-control rounded-pill" placeholder="Full Name"></div>
+                <div class="mb-2"><input type="text" id="regUsername" class="form-control rounded-pill" placeholder="Username (3-20 chars)"></div>
+                <div class="mb-2"><input type="email" id="regEmail" class="form-control rounded-pill" placeholder="Email"></div>
+                <div class="mb-2"><input type="password" id="regPassword" class="form-control rounded-pill" placeholder="Password"></div>
+                <div class="mb-3" style="font-size: 0.85rem; background: #f8f9fa; padding: 10px; border-radius: 10px;">
+                    <small class="text-muted"><strong>Password must contain:</strong></small>
+                    <div><small><span id="reqLength" style="color: #dc3545;">✗</span> At least 8 characters</small></div>
+                    <div><small><span id="reqUpper" style="color: #dc3545;">✗</span> One uppercase letter</small></div>
+                    <div><small><span id="reqLower" style="color: #dc3545;">✗</span> One lowercase letter</small></div>
+                    <div><small><span id="reqNumber" style="color: #dc3545;">✗</span> One number</small></div>
+                </div>
+                <div class="mb-3"><input type="text" id="regReferralCode" class="form-control rounded-pill" placeholder="Referral Code (optional)"></div>
+                <button class="btn btn-primary w-100 rounded-pill py-2" id="registerBtn">Register</button>
+                <p class="text-center mt-3">Already have an account? <a href="#" id="showLoginLink">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="d-none">
+        <!-- Welcome Message -->
+        <div class="alert alert-info mb-4" style="border-radius: 15px; border: none;">
+            <i class="fas fa-lightbulb"></i> Welcome back! <span id="welcomeUsername">User</span> 👋 
+            <br><small>Keep answering quizzes and inviting friends to earn more!</small>
+        </div>
+        
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <i class="fas fa-wallet fa-2x text-success" style="color: #10b981;"></i>
+                    <div class="stat-label">Current Balance</div>
+                    <div class="stat-value" style="color: #10b981;">₱<span id="userBalance">0.000000</span></div>
+                    <small class="text-muted">Available to withdraw anytime</small>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <i class="fas fa-code-branch fa-2x text-info" style="color: #3b82f6;"></i>
+                    <div class="stat-label">Your Referral Code</div>
+                    <div style="margin: 15px 0;">
+                        <span id="userCode" class="badge bg-info" style="font-size: 0.95rem; padding: 10px 16px;">Loading...</span>
+                    </div>
+                    <small class="text-muted">Click to copy & share</small>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <i class="fas fa-users fa-2x text-warning" style="color: #f59e0b;"></i>
+                    <div class="stat-label">This Month's Invites</div>
+                    <div class="stat-value" style="color: #f59e0b;"><span id="monthlyReferrals">0</span></div>
+                    <small class="text-muted">Race to the top of leaderboard!</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Tabs -->
+        <ul class="nav nav-tabs mb-4" id="userTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-tab="invite"><i class="fas fa-user-plus"></i> Invite</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="quiz"><i class="fas fa-star-of-life"></i> Quiz</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="withdraw"><i class="fas fa-hand-holding-usd"></i> Withdraw</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="leaderboard"><i class="fas fa-trophy"></i> Leaderboard</button></li>
+        </ul>
+
+        <!-- Invite Tab -->
+        <div id="inviteTab">
+            <div class="card bg-dark text-white p-4">
+                <h4><i class="fas fa-gift text-warning"></i> Invite Friends, Earn ₱50 Each!</h4>
+                <p>Share your code. When they register and get approved, you earn instantly!</p>
+                <div class="input-group mb-3"><input type="text" id="referralCodeInput" class="form-control bg-secondary text-white border-0" readonly><button class="btn btn-warning" id="copyCodeBtn">Copy</button></div>
+                <div><span class="milestone-badge">5 invites → +₱30</span><span class="milestone-badge">10 invites → +₱50</span><span class="milestone-badge">20 invites → +₱100</span><span class="milestone-badge">35 invites → +₱150</span><span class="milestone-badge">50 invites → +₱200</span></div>
+                <p class="mt-2"><i class="fas fa-chart-line"></i> Next milestone: <span id="nextMilestone">-</span></p>
+                <h5 class="mt-3">My Referrals</h5>
+                <div id="myReferralsList" class="table-responsive"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quizTab" class="d-none">
+            <div class="card p-4 text-center">
+                <h4><i class="fas fa-star-of-life text-primary"></i> Quick Quiz</h4>
+                <div id="quizQuestion" class="h5 my-3">Loading...</div>
+                <div id="quizOptions" class="d-flex flex-wrap gap-2 justify-content-center"></div>
+                <div id="quizFeedback" class="alert d-none mt-3"></div>
+                <div class="mt-3"><span id="cooldownTimer" class="cooldown-timer">✅ Ready! Each correct = ₱0.0001 - ₱0.001</span></div>
+            </div>
+        </div>
+
+        <!-- Withdraw Tab -->
+        <div id="withdrawTab" class="d-none">
+            <div class="card p-4">
+                <h4><i class="fas fa-hand-holding-usd"></i> Withdraw Your Earnings</h4>
+                <p class="text-muted mb-4"><i class="fas fa-info-circle"></i> Minimum withdrawal: ₱5 | All withdrawals require admin approval</p>
+                
+                <div class="card" style="background: #f8f9fa; border: 2px solid #e5e7eb; margin-bottom: 20px;">
+                    <div class="card-body">
+                        <h6 class="mb-3">Withdrawal Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label"><small class="text-muted">Payment Method</small></label>
+                                <select id="withdrawMethod" class="form-select rounded-pill">
+                                    <option>GCash</option>
+                                    <option>Maya</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label"><small class="text-muted">Full Name</small></label>
+                                <input type="text" id="withdrawFullName" class="form-control rounded-pill" placeholder="Your full name">
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label"><small class="text-muted">Mobile Number</small></label>
+                                <input type="text" id="withdrawNumber" class="form-control rounded-pill" placeholder="09XX XXX XXXX">
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <label class="form-label"><small class="text-muted">Amount (₱)</small></label>
+                                <input type="number" id="withdrawAmount" class="form-control rounded-pill" placeholder="Min. 5" min="5">
+                            </div>
+                        </div>
+                        <button id="requestWithdrawBtn" class="btn btn-success w-100 rounded-pill mt-3" style="font-weight: 600; padding: 12px;">Request Withdrawal</button>
+                    </div>
+                </div>
+                
+                <h5 class="mt-4">Withdrawal History</h5>
+                <div id="withdrawHistory" class="table-responsive"></div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Tab -->
+        <div id="leaderboardTab" class="d-none">
+            <div class="card p-4">
+                <h4><i class="fas fa-trophy text-warning"></i> Monthly Referral Contest</h4>
+                <div id="prizePoolDisplay" class="prize-card p-3 rounded-3 text-center mb-3">Prize Pool: ₱1000</div>
+                <div id="leaderboardList" class="table-responsive"></div>
+                <p class="text-muted mt-2"><i class="fas fa-calendar-alt"></i> Contest resets every month on the 1st!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="d-none">
+        <div class="card p-4">
+            <h3><i class="fas fa-user-shield"></i> Admin Panel</h3>
+            <div class="btn-group mb-4 flex-wrap gap-2">
+                <button class="btn btn-outline-primary" onclick="showAdminSection('users')">All Users</button>
+                <button class="btn btn-outline-primary" onclick="showAdminSection('approvals')">User Approvals</button>
+                <button class="btn btn-outline-primary" onclick="showAdminSection('withdrawals')">Withdraw Approvals</button>
+                <button class="btn btn-outline-primary" onclick="showAdminSection('rewards')">Set Rewards</button>
+            </div>
+            <div id="adminUsersSection"><h5>All Users</h5><div id="allUsersTable" class="table-responsive"></div></div>
+            <div id="adminApprovalsSection" class="d-none"><h5>Pending Approvals</h5><div id="pendingUsersList"></div></div>
+            <div id="adminWithdrawalsSection" class="d-none"><h5>Pending Withdrawals</h5><div id="pendingWithdrawalsList"></div></div>
+            <div id="adminRewardsSection" class="d-none"><h5>Monthly Contest Prize Pool</h5><div class="row"><div class="col-md-4"><input type="number" id="prizePoolInput" class="form-control" placeholder="Amount (PHP)"></div><div class="col-md-2"><button id="setPrizePoolBtn" class="btn btn-primary">Set</button></div></div><p class="mt-2">Distribution: 1st: 50%, 2nd-3rd: 30%, 4th-6th: 20%</p></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const API_BASE = '';
+    let currentUser = null;
+    let quizCooldown = false;
+    let quizTimer = null;
+    let currentQuestion = null;
+
+    // API Helper
+    async function apiCall(url, options = {}) {
+        const res = await fetch(API_BASE + url, { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...options.headers } });
+        return res;
+    }
+
+    async function checkAuth() {
+        try {
+            const res = await apiCall('/api/me');
+            if (res.ok) {
+                currentUser = await res.json();
+                if (currentUser.is_admin) showAdminDashboard();
+                else showUserDashboard();
+                return true;
+            }
+        } catch(e) {}
+        showLandingPage();
+        return false;
+    }
+
+    function showLandingPage() {
+        document.getElementById('landingPage').classList.remove('d-none');
+        document.getElementById('userDashboard').classList.add('d-none');
+        document.getElementById('adminDashboard').classList.add('d-none');
+        showLogin(); // Reset forms when showing landing page
+        updateNavLinks();
+    }
+
+    function showUserDashboard() {
+        document.getElementById('landingPage').classList.add('d-none');
+        document.getElementById('userDashboard').classList.remove('d-none');
+        document.getElementById('adminDashboard').classList.add('d-none');
+        document.getElementById('welcomeUsername').innerText = currentUser.fullname || currentUser.username;
+        document.getElementById('userBalance').innerText = currentUser.balance.toFixed(6);
+        document.getElementById('userCode').innerText = currentUser.user_code;
+        document.getElementById('referralCodeInput').value = currentUser.user_code;
+        loadMonthlyStats();
+        loadReferrals();
+        loadWithdrawHistory();
+        updateMilestone();
+        updateNavLinks();
+    }
+
+    function showAdminDashboard() {
+        document.getElementById('landingPage').classList.add('d-none');
+        document.getElementById('userDashboard').classList.add('d-none');
+        document.getElementById('adminDashboard').classList.remove('d-none');
+        showAdminSection('users');
+        updateNavLinks();
+    }
+
+    async function loadMonthlyStats() {
+        const res = await apiCall('/api/monthly/my-stats');
+        const data = await res.json();
+        document.getElementById('monthlyReferrals').innerText = data.monthly_referrals || 0;
+    }
+
+    async function loadReferrals() {
+        const res = await apiCall('/api/referrals/my');
+        const data = await res.json();
+        if (data.length === 0) document.getElementById('myReferralsList').innerHTML = '<p class="text-white-50">No referrals yet.</p>';
+        else {
+            let html = '<table class="table table-dark table-sm"><thead><tr><th>Username</th><th>Name</th></tr></thead><tbody>';
+            data.forEach(r => html += `<tr><td>${r.username}</td><td>${r.fullname}</td></tr>`);
+            html += '</tbody></table>';
+            document.getElementById('myReferralsList').innerHTML = html;
+        }
+    }
+
+    async function loadWithdrawHistory() {
+        const res = await apiCall('/api/withdrawals/user');
+        const data = await res.json();
+        if (data.length === 0) document.getElementById('withdrawHistory').innerHTML = '<p class="text-muted">No withdrawal requests.</p>';
+        else {
+            let html = '<table class="table table-sm"><thead><tr><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody>';
+            data.forEach(w => html += `<tr><td>₱${w.amount}</td><td>${w.method}</td><td><span class="badge ${w.status === 'approved' ? 'bg-success' : (w.status === 'pending' ? 'bg-warning' : 'bg-danger')}">${w.status}</span></td><td>${new Date(w.created_at).toLocaleDateString()}</td></tr>`);
+            html += '</tbody></table>';
+            document.getElementById('withdrawHistory').innerHTML = html;
+        }
+    }
+
+    async function updateMilestone() {
+        const res = await apiCall('/api/referrals/count');
+        const data = await res.json();
+        const milestones = [5, 10, 20, 35, 50, 75, 100];
+        const rewards = {5:30,10:50,20:100,35:150,50:200,75:300,100:500};
+        let next = milestones.find(m => data.all_time < m);
+        if (next) document.getElementById('nextMilestone').innerHTML = `${next} invites → +₱${rewards[next]} (need ${next - data.all_time} more)`;
+        else document.getElementById('nextMilestone').innerHTML = "All milestones reached!";
+    }
+
+    // Quiz Functions
+    async function loadQuizQuestion() {
+        if (quizCooldown) return;
+        const res = await apiCall('/api/quiz/question');
+        currentQuestion = await res.json();
+        document.getElementById('quizQuestion').innerText = currentQuestion.text;
+        const container = document.getElementById('quizOptions');
+        container.innerHTML = '';
+        currentQuestion.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-outline-primary rounded-pill quiz-option';
+            btn.innerText = opt;
+            btn.onclick = () => submitAnswer(opt);
+            container.appendChild(btn);
+        });
+    }
+
+    async function submitAnswer(selected) {
+        if (quizCooldown) { showQuizFeedback('Cooldown active! Wait 5 seconds', 'warning'); return; }
+        const isCorrect = (selected === currentQuestion.correct);
+        const res = await apiCall('/api/quiz/answer', { method: 'POST', body: JSON.stringify({ is_correct: isCorrect }) });
+        const data = await res.json();
+        if (data.correct) {
+            showQuizFeedback(`✅ Correct! +₱${data.reward.toFixed(6)}`, 'success');
+            document.getElementById('userBalance').innerText = data.new_balance.toFixed(6);
+            currentUser.balance = data.new_balance;
+            startCooldown();
+            loadQuizQuestion();
+        } else {
+            showQuizFeedback(`❌ Wrong! Correct answer: ${currentQuestion.correct}`, 'danger');
+            startCooldown();
+            loadQuizQuestion();
+        }
+    }
+
+    function startCooldown() {
+        quizCooldown = true;
+        let sec = 5;
+        const timerEl = document.getElementById('cooldownTimer');
+        const btns = document.querySelectorAll('.quiz-option');
+        btns.forEach(b => { b.disabled = true; b.classList.add('disabled'); });
+        if (quizTimer) clearInterval(quizTimer);
+        quizTimer = setInterval(() => {
+            sec--;
+            timerEl.innerHTML = `⏱️ Cooldown: ${sec}s`;
+            if (sec <= 0) {
+                clearInterval(quizTimer);
+                quizCooldown = false;
+                timerEl.innerHTML = '✅ Ready! Answer to earn';
+                btns.forEach(b => { b.disabled = false; b.classList.remove('disabled'); });
+            }
+        }, 1000);
+    }
+
+    function showQuizFeedback(msg, type) {
+        const fb = document.getElementById('quizFeedback');
+        fb.className = `alert alert-${type}`;
+        fb.innerText = msg;
+        fb.classList.remove('d-none');
+        setTimeout(() => fb.classList.add('d-none'), 2000);
+    }
+
+    // Leaderboard
+    async function loadLeaderboard() {
+        const res = await apiCall('/api/monthly/leaderboard');
+        const data = await res.json();
+        const prizeRes = await apiCall('/api/prize-pool');
+        const prizeData = await prizeRes.json();
+        const prizePool = prizeData.prize_pool;
+        document.getElementById('prizePoolDisplay').innerHTML = `<i class="fas fa-gift"></i> Monthly Prize Pool: ₱${prizePool} | 1st: 50% | 2nd-3rd: 30% | 4th-6th: 20%`;
+        if (data.length === 0) document.getElementById('leaderboardList').innerHTML = '<p>No referrals this month.</p>';
+        else {
+            let html = '<table class="table table-hover"><thead><tr><th>Rank</th><th>User</th><th>Referrals</th><th>Prize</th></tr></thead><tbody>';
+            data.forEach((item, idx) => {
+                let prize = 0;
+                if (idx === 0) prize = prizePool * 0.5;
+                else if (idx === 1 || idx === 2) prize = (prizePool * 0.3) / 2;
+                else if (idx >= 3 && idx <= 5) prize = (prizePool * 0.2) / 3;
+                html += `<tr><td><b>${idx + 1}</b></td><td>${item.username}</td><td>${item.count}</td><td>₱${prize.toFixed(2)}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('leaderboardList').innerHTML = html;
+        }
+    }
+
+    // Admin Functions
+    async function showAdminSection(section) {
+        document.getElementById('adminUsersSection').classList.add('d-none');
+        document.getElementById('adminApprovalsSection').classList.add('d-none');
+        document.getElementById('adminWithdrawalsSection').classList.add('d-none');
+        document.getElementById('adminRewardsSection').classList.add('d-none');
+        if (section === 'users') { document.getElementById('adminUsersSection').classList.remove('d-none'); await loadAllUsers(); }
+        else if (section === 'approvals') { document.getElementById('adminApprovalsSection').classList.remove('d-none'); await loadPendingUsers(); }
+        else if (section === 'withdrawals') { document.getElementById('adminWithdrawalsSection').classList.remove('d-none'); await loadPendingWithdrawals(); }
+        else if (section === 'rewards') { document.getElementById('adminRewardsSection').classList.remove('d-none'); }
+    }
+
+    async function loadAllUsers() {
+        const res = await apiCall('/api/users/all');
+        const users = await res.json();
+        let html = '<table class="table table-sm"><thead><tr><th>Code</th><th>Username</th><th>Balance</th><th>Monthly</th><th>Total Ref</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+        users.forEach(u => {
+            html += `<tr><td>${u.user_code}</td><td>${u.username}</td><td>₱${u.balance.toFixed(4)}</td><td>${u.monthly_referrals}</td><td>${u.all_time_referrals}</td><td>${u.approved ? (u.banned ? 'Banned' : 'Active') : 'Pending'}</td><td>`;
+            if (!u.approved) html += `<button class="btn btn-sm btn-success" onclick="approveUser('${u.id}')">Approve</button>`;
+            else if (!u.is_admin) html += `<button class="btn btn-sm btn-warning" onclick="toggleBan('${u.id}', ${!u.banned})">${u.banned ? 'Unban' : 'Ban'}</button>`;
+            else html += 'Admin';
+            html += `</td></tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('allUsersTable').innerHTML = html;
+    }
+
+    async function loadPendingUsers() {
+        const res = await apiCall('/api/users/pending');
+        const users = await res.json();
+        if (users.length === 0) document.getElementById('pendingUsersList').innerHTML = '<p>No pending users.</p>';
+        else {
+            let html = '<div class="list-group">';
+            users.forEach(u => html += `<div class="list-group-item d-flex justify-content-between align-items-center"><div><b>${u.fullname}</b> (@${u.username})<br><small>${u.email}</small>${u.referred_by ? `<br><small>Referred by: ${u.referred_by}</small>` : ''}</div><button class="btn btn-sm btn-primary" onclick="approveUser('${u.id}')">Approve</button></div>`);
+            html += '</div>';
+            document.getElementById('pendingUsersList').innerHTML = html;
+        }
+    }
+
+    async function loadPendingWithdrawals() {
+        const res = await apiCall('/api/withdraw/pending');
+        const withdrawals = await res.json();
+        if (withdrawals.length === 0) document.getElementById('pendingWithdrawalsList').innerHTML = '<p>No pending withdrawals.</p>';
+        else {
+            let html = '<table class="table"><thead><tr><th>User</th><th>Method</th><th>Name</th><th>Number</th><th>Amount</th><th>Action</th></tr></thead><tbody>';
+            withdrawals.forEach(w => {
+                html += `<tr><td>${w.username}</td><td>${w.method}</td><td>${w.full_name}</td><td>${w.number}</td><td>₱${w.amount}</td><td><button class="btn btn-sm btn-success" onclick="approveWithdraw('${w.id}')">Approve</button> <button class="btn btn-sm btn-danger" onclick="rejectWithdraw('${w.id}')">Reject</button></td></tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('pendingWithdrawalsList').innerHTML = html;
+        }
+    }
+
+    window.approveUser = async (userId) => {
+        try {
+            const res = await apiCall(`/api/approve-user/${userId}`, { method: 'POST' });
+            const data = await res.json();
+            if (res.ok) {
+                alert(data.message || 'User approved!');
+                await showAdminSection('users');
+            } else {
+                alert('Error: ' + (data.error || 'Unknown error'));
+            }
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    };
+    window.toggleBan = async (userId, ban) => {
+        try {
+            const res = await apiCall(`/api/user/ban/${userId}`, { method: 'POST', body: JSON.stringify({ banned: ban }) });
+            const data = await res.json();
+            if (res.ok) {
+                alert(ban ? 'User banned' : 'User unbanned');
+                await loadAllUsers();
+            } else {
+                alert('Error: ' + (data.error || 'Unknown error'));
+            }
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    };
+    window.approveWithdraw = async (id) => {
+        try {
+            const res = await apiCall(`/api/withdraw/approve/${id}`, { method: 'POST' });
+            const data = await res.json();
+            if (res.ok) {
+                alert('Withdrawal approved');
+                await loadPendingWithdrawals();
+            } else {
+                alert('Error: ' + (data.error || 'Unknown error'));
+            }
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    };
+    window.rejectWithdraw = async (id) => {
+        try {
+            const res = await apiCall(`/api/withdraw/reject/${id}`, { method: 'POST' });
+            const data = await res.json();
+            if (res.ok) {
+                alert('Withdrawal rejected');
+                await loadPendingWithdrawals();
+            } else {
+                alert('Error: ' + (data.error || 'Unknown error'));
+            }
+        } catch (e) {
+            alert('Error: ' + e.message);
+        }
+    };
+    document.getElementById('setPrizePoolBtn')?.addEventListener('click', async () => {
+        const amount = parseFloat(document.getElementById('prizePoolInput').value);
+        if (isNaN(amount) || amount < 100) { alert('Minimum ₱100'); return; }
+        await apiCall('/api/prize-pool', { method: 'POST', body: JSON.stringify({ amount }) });
+        alert('Prize pool updated!');
+    });
+
+    // Navigation & Auth
+    function updateNavLinks() {
+        const isLoggedIn = !!currentUser;
+        const isAdmin = currentUser?.is_admin;
+        const desktopNav = document.getElementById('desktopNavLinks');
+        const mobileNav = document.getElementById('mobileNavLinks');
+        if (isLoggedIn && !isAdmin) {
+            desktopNav.innerHTML = `<a class="nav-link text-white" href="#" onclick="event.preventDefault(); switchTab('invite')"><i class="fas fa-user-plus"></i> Invite</a><a class="nav-link text-white" href="#" onclick="event.preventDefault(); switchTab('quiz')"><i class="fas fa-star-of-life"></i> Quiz</a><a class="nav-link text-white" href="#" onclick="event.preventDefault(); switchTab('withdraw')"><i class="fas fa-hand-holding-usd"></i> Withdraw</a><a class="nav-link text-white" href="#" onclick="event.preventDefault(); switchTab('leaderboard')"><i class="fas fa-trophy"></i> Leaderboard</a><a class="nav-link text-white" href="#" onclick="event.preventDefault(); handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>`;
+            mobileNav.innerHTML = `<a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); switchTab('invite');closeSidebar()"><i class="fas fa-user-plus"></i> Invite</a><a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); switchTab('quiz');closeSidebar()"><i class="fas fa-star-of-life"></i> Quiz</a><a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); switchTab('withdraw');closeSidebar()"><i class="fas fa-hand-holding-usd"></i> Withdraw</a><a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); switchTab('leaderboard');closeSidebar()"><i class="fas fa-trophy"></i> Leaderboard</a><a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); handleLogout();closeSidebar()"><i class="fas fa-sign-out-alt"></i> Logout</a>`;
+        } else if (isLoggedIn && isAdmin) {
+            desktopNav.innerHTML = `<a class="nav-link text-white" href="#" onclick="event.preventDefault(); showAdminSection('users')"><i class="fas fa-users"></i> Users</a><a class="nav-link text-white" href="#" onclick="event.preventDefault(); showAdminSection('approvals')"><i class="fas fa-user-check"></i> Approvals</a><a class="nav-link text-white" href="#" onclick="event.preventDefault(); showAdminSection('withdrawals')"><i class="fas fa-money-bill-wave"></i> Withdrawals</a><a class="nav-link text-white" href="#" onclick="event.preventDefault(); handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>`;
+            mobileNav.innerHTML = `<a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); showAdminSection('users');closeSidebar()"><i class="fas fa-users"></i> Users</a><a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); showAdminSection('approvals');closeSidebar()"><i class="fas fa-user-check"></i> Approvals</a><a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); showAdminSection('withdrawals');closeSidebar()"><i class="fas fa-money-bill-wave"></i> Withdrawals</a><a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); handleLogout();closeSidebar()"><i class="fas fa-sign-out-alt"></i> Logout</a>`;
+        } else {
+            desktopNav.innerHTML = `<a class="nav-link text-white" href="#" onclick="event.preventDefault(); showLogin()"><i class="fas fa-key"></i> Login</a><a class="nav-link text-white" href="#" onclick="event.preventDefault(); showRegister()"><i class="fas fa-user-plus"></i> Register</a>`;
+            mobileNav.innerHTML = `<a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); showLogin();closeSidebar()"><i class="fas fa-key"></i> Login</a><a class="text-white text-decoration-none py-2" href="#" onclick="event.preventDefault(); showRegister();closeSidebar()"><i class="fas fa-user-plus"></i> Register</a>`;
+        }
+    }
+
+    window.switchTab = (tab) => {
+        document.querySelectorAll('#userTabs .nav-link').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`#userTabs .nav-link[data-tab="${tab}"]`).classList.add('active');
+        document.getElementById('inviteTab').classList.add('d-none');
+        document.getElementById('quizTab').classList.add('d-none');
+        document.getElementById('withdrawTab').classList.add('d-none');
+        document.getElementById('leaderboardTab').classList.add('d-none');
+        if (tab === 'invite') document.getElementById('inviteTab').classList.remove('d-none');
+        else if (tab === 'quiz') { document.getElementById('quizTab').classList.remove('d-none'); loadQuizQuestion(); }
+        else if (tab === 'withdraw') { document.getElementById('withdrawTab').classList.remove('d-none'); loadWithdrawHistory(); }
+        else if (tab === 'leaderboard') { document.getElementById('leaderboardTab').classList.remove('d-none'); loadLeaderboard(); }
+    };
+
+    function showLogin() { 
+        document.getElementById('loginForm').classList.remove('d-none'); 
+        document.getElementById('registerForm').classList.add('d-none');
+        // Reset button state
+        const loginBtn = document.getElementById('loginBtn');
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = 'Login';
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('loginAlert').classList.add('d-none');
+    }
+    function showRegister() { 
+        document.getElementById('loginForm').classList.add('d-none'); 
+        document.getElementById('registerForm').classList.remove('d-none');
+        // Reset button state
+        const regBtn = document.getElementById('registerBtn');
+        regBtn.disabled = false;
+        regBtn.innerHTML = 'Register';
+        document.getElementById('regFullname').value = '';
+        document.getElementById('regUsername').value = '';
+        document.getElementById('regEmail').value = '';
+        document.getElementById('regPassword').value = '';
+        document.getElementById('regReferralCode').value = '';
+        document.getElementById('regAlert').classList.add('d-none');
+    }
+
+    async function login() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const loginBtn = document.getElementById('loginBtn');
+        const loginAlert = document.getElementById('loginAlert');
+        
+        // Validation
+        if (!username || !password) {
+            loginAlert.innerText = '⚠️ Please enter username and password';
+            loginAlert.classList.remove('d-none');
+            return;
+        }
+        
+        try {
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<span class="loading-spinner"></span>Logging in...';
+            loginAlert.classList.add('d-none');
+            
+            const res = await apiCall('/api/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+            if (res.ok) { 
+                const data = await res.json(); 
+                currentUser = data.user; 
+                loginBtn.innerHTML = '<span class="success-checkmark">✓</span>Login successful!';
+                setTimeout(() => checkAuth(), 500);
+            } else { 
+                const err = await res.json(); 
+                loginAlert.innerText = err.error;
+                loginAlert.classList.remove('d-none');
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = 'Login';
+            }
+        } catch(e) {
+            loginAlert.innerText = 'Connection error. Please try again.';
+            loginAlert.classList.remove('d-none');
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = 'Login';
+        }
+    }
+
+    async function register() {
+        const fullname = document.getElementById('regFullname').value.trim();
+        const username = document.getElementById('regUsername').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const referral_code = document.getElementById('regReferralCode').value.trim();
+        const regBtn = document.getElementById('registerBtn');
+        const regAlert = document.getElementById('regAlert');
+        
+        // Validation
+        if (!fullname || !username || !email || !password) {
+            regAlert.innerText = '⚠️ Please fill in all required fields';
+            regAlert.classList.remove('d-none');
+            return;
+        }
+        
+        if (username.length < 3 || username.length > 20) {
+            regAlert.innerText = '⚠️ Username must be 3-20 characters';
+            regAlert.classList.remove('d-none');
+            return;
+        }
+        
+        try {
+            regBtn.disabled = true;
+            regBtn.innerHTML = '<span class="loading-spinner"></span>Creating account...';
+            regAlert.classList.add('d-none');
+            
+            const data = { fullname, username, email, password, referral_code };
+            const res = await apiCall('/api/register', { method: 'POST', body: JSON.stringify(data) });
+            if (res.ok) { 
+                regBtn.innerHTML = '<span class="success-checkmark">✓</span>Account created!';
+                setTimeout(() => {
+                    regAlert.className = 'alert alert-success';
+                    regAlert.innerText = '✓ Registration successful! Awaiting admin approval. You can now login.';
+                    regAlert.classList.remove('d-none');
+                    document.getElementById('regFullname').value = '';
+                    document.getElementById('regUsername').value = '';
+                    document.getElementById('regEmail').value = '';
+                    document.getElementById('regPassword').value = '';
+                    document.getElementById('regReferralCode').value = '';
+                    regBtn.disabled = false;
+                    regBtn.innerHTML = 'Register';
+                    setTimeout(() => showLogin(), 2000);
+                }, 500);
+            } else { 
+                const err = await res.json(); 
+                regAlert.className = 'alert alert-danger';
+                regAlert.innerText = err.error;
+                regAlert.classList.remove('d-none');
+                regBtn.disabled = false;
+                regBtn.innerHTML = 'Register';
+            }
+        } catch(e) {
+            regAlert.innerText = 'Connection error. Please try again.';
+            regAlert.classList.remove('d-none');
+            regBtn.disabled = false;
+            regBtn.innerHTML = 'Register';
+        }
+    }
+
+    window.logout = async () => {
+        try {
+            await apiCall('/api/logout', { method: 'POST' });
+            currentUser = null;
+            showLandingPage();
+        } catch(e) {
+            console.error('Logout error:', e);
+            currentUser = null;
+            showLandingPage();
+        }
+    };
+    
+    window.handleLogout = async () => {
+        if (confirm('Are you sure you want to logout?')) {
+            window.logout();
+        }
+    };
+
+    document.getElementById('loginBtn').onclick = login;
+    document.getElementById('registerBtn').onclick = register;
+    document.getElementById('showRegisterLink').onclick = (e) => { e.preventDefault(); showRegister(); };
+    document.getElementById('showLoginLink').onclick = (e) => { e.preventDefault(); showLogin(); };
+    
+    // Password validation feedback
+    document.getElementById('regPassword').addEventListener('input', function(e) {
+        const pwd = e.target.value;
+        
+        // Check length
+        const hasLength = pwd.length >= 8;
+        document.getElementById('reqLength').textContent = hasLength ? '✓' : '✗';
+        document.getElementById('reqLength').style.color = hasLength ? '#28a745' : '#dc3545';
+        
+        // Check uppercase
+        const hasUpper = /[A-Z]/.test(pwd);
+        document.getElementById('reqUpper').textContent = hasUpper ? '✓' : '✗';
+        document.getElementById('reqUpper').style.color = hasUpper ? '#28a745' : '#dc3545';
+        
+        // Check lowercase
+        const hasLower = /[a-z]/.test(pwd);
+        document.getElementById('reqLower').textContent = hasLower ? '✓' : '✗';
+        document.getElementById('reqLower').style.color = hasLower ? '#28a745' : '#dc3545';
+        
+        // Check number
+        const hasNumber = /[0-9]/.test(pwd);
+        document.getElementById('reqNumber').textContent = hasNumber ? '✓' : '✗';
+        document.getElementById('reqNumber').style.color = hasNumber ? '#28a745' : '#dc3545';
+    });
+    document.getElementById('requestWithdrawBtn').onclick = async () => {
+        const amount = parseFloat(document.getElementById('withdrawAmount').value);
+        const method = document.getElementById('withdrawMethod').value;
+        const full_name = document.getElementById('withdrawFullName').value.trim();
+        const number = document.getElementById('withdrawNumber').value.trim();
+        const btn = document.getElementById('requestWithdrawBtn');
+        
+        // Validation
+        if (!full_name || !number) { 
+            alert('⚠️ Please enter your full name and mobile number');
+            return;
+        }
+        if (isNaN(amount) || amount < 5) { 
+            alert('⚠️ Minimum withdrawal is ₱5');
+            return;
+        }
+        
+        try {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span>Processing...';
+            
+            const res = await apiCall('/api/withdraw/request', { 
+                method: 'POST', 
+                body: JSON.stringify({ amount, method, full_name, number }) 
+            });
+            
+            if (res.ok) { 
+                btn.innerHTML = '<span class="success-checkmark">✓</span>Request Submitted!';
+                
+                // Clear form
+                document.getElementById('withdrawAmount').value = '';
+                document.getElementById('withdrawFullName').value = '';
+                document.getElementById('withdrawNumber').value = '';
+                
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Request Withdrawal';
+                    loadWithdrawHistory();
+                    alert('✓ Your withdrawal request has been submitted! It will be processed soon.');
+                }, 1500);
+            } else { 
+                const err = await res.json(); 
+                alert('❌ ' + (err.error || 'Withdrawal request failed'));
+                btn.disabled = false;
+                btn.innerHTML = 'Request Withdrawal';
+            }
+        } catch(e) {
+            alert('❌ Connection error. Please try again.');
+            btn.disabled = false;
+            btn.innerHTML = 'Request Withdrawal';
+        }
+    };
+    document.getElementById('copyCodeBtn').onclick = () => { 
+        const input = document.getElementById('referralCodeInput');
+        const btn = document.getElementById('copyCodeBtn');
+        const originalText = btn.innerHTML;
+        
+        input.select();
+        document.execCommand('copy');
+        
+        btn.innerHTML = '<span class="success-checkmark">✓</span>Copied!';
+        btn.disabled = true;
+        
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }, 2000);
+    };
+
+    // Mobile sidebar
+    function openSidebar() { document.getElementById('mobileSidebar').classList.add('open'); document.getElementById('overlay').classList.add('active'); }
+    function closeSidebar() { document.getElementById('mobileSidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('active'); }
+    document.getElementById('mobileMenuBtn').onclick = openSidebar;
+    document.getElementById('closeSidebarBtn').onclick = closeSidebar;
+    document.getElementById('overlay').onclick = closeSidebar;
+    document.getElementById('navHomeDesktop').onclick = (e) => { e.preventDefault(); if (currentUser) { if (currentUser.is_admin) showAdminDashboard(); else showUserDashboard(); } else showLandingPage(); };
+
+    document.querySelectorAll('#userTabs .nav-link').forEach(btn => { btn.onclick = () => switchTab(btn.getAttribute('data-tab')); });
+    checkAuth();
+</script>
+</body>
+</html>
